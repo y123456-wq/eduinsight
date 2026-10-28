@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>__PAGE_TITLE__ · EduInsight 学情诊断工作台</title>
+    <style>
+      body{margin:0;font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif;background:#eef3f6;color:#17212b}
+      .panel,.metric,.dataset-strip div,.quick-start article{background:#fff}
+    </style>
+    <link rel="stylesheet" href="../static/style.css?v=20260718-multipage">
+  </head>
+  <body data-page="__PAGE_ID__">
+    <header class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Python 程序设计实践 · 零第三方依赖</p>
+          <h1>EduInsight 学情诊断工作台</h1>
+          <p class="hero-copy">从成绩 CSV 到班级诊断、学生画像、学情预警和教学报告的完整闭环。</p>
+        </div>
+        <form class="command-bar simple" id="uploadForm">
+          <button type="button" id="quickDemo">一键演示</button>
+          <label for="scoreFile">上传成绩</label>
+          <input id="scoreFile" name="file" type="file" accept=".csv">
+          <button type="button" id="exportReport">导出报告</button>
+          <details class="more-actions">
+            <summary>更多</summary>
+            <div>
+              <button type="submit">分析上传文件</button>
+              <button type="button" id="downloadTemplate">下载模板</button>
+              <button type="button" id="resetDemo">重置演示</button>
+              <button type="button" id="copyReport">复制报告</button>
+              <button type="button" id="printReport">打印报告</button>
+              <button type="button" id="demoMode">高亮讲解</button>
+            </div>
+          </details>
+        </form>
+      </section>
+      <nav class="section-tabs" aria-label="主页面导航">
+        <a href="/" data-nav-page="overview">总览</a>
+        <a href="/charts" data-nav-page="charts">图表分析</a>
+        <a href="/diagnostics" data-nav-page="diagnostics">班级与科目</a>
+        <a href="/students" data-nav-page="students">学生与预警</a>
+        <a href="/history" data-nav-page="history">历史对比</a>
+        <a href="/documents" data-nav-page="documents">文档问答</a>
+        <a href="/reports" data-nav-page="reports">报告中心</a>
+        <a href="/settings" data-nav-page="settings">设置与帮助</a>
+        <a href="/about" data-nav-page="about">项目说明</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-context">
+        <div>
+          <span>当前位置</span>
+          <h2>__PAGE_TITLE__</h2>
+          <p>__PAGE_DESCRIPTION__</p>
+        </div>
+        <a href="/settings">调整数据与规则</a>
+      </section>
+
+      <aside class="demo-navigator" id="demoNavigator" aria-label="演示导航" data-pages="overview">
+        <strong>演示路线</strong>
+        <a href="/">1 总览</a>
+        <a href="/charts">2 图表</a>
+        <a href="/students#risk-center">3 预警</a>
+        <a href="/students#profile-center">4 画像</a>
+        <a href="/documents">5 问答</a>
+        <a href="/reports">6 报告</a>
+      </aside>
+
+      <section class="dataset-strip" id="overview" data-pages="overview charts diagnostics students history reports">
+        <div>
+          <span>当前数据集</span>
+          <strong id="datasetName">默认样例数据</strong>
+        </div>
+        <div>
+          <span>分析链路</span>
+          <strong>导入 → 统计 → 诊断 → 建议 → 报告</strong>
+        </div>
+        <div>
+          <span>课程要求</span>
+          <strong>源码可运行 · 功能完整 · 资料完整</strong>
+        </div>
+      </section>
+
+      <section class="status-ribbon" id="statusRibbon" data-pages="overview"></section>
+
+      <section class="quick-start" data-pages="overview">
+        <article>
+          <span>1</span>
+          <div>
+            <h2>一键演示</h2>
+            <p>自动载入“风险较多”样例，适合路演开场。</p>
+            <button type="button" data-example="risk">开始演示</button>
+          </div>
+        </article>
+        <article>
+          <span>2</span>
+          <div>
+            <h2>看重点学生</h2>
+            <p>自动筛选高风险学生，直接讲帮扶对象。</p>
+            <button type="button" id="quickHighRisk">查看高风险</button>
+          </div>
+        </article>
+        <article>
+          <span>3</span>
+          <div>
+            <h2>拿到报告</h2>
+            <p>报告已自动生成，可导出、复制或打印。</p>
+            <button type="button" id="quickReport">查看报告</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="feature-launcher" data-pages="overview" aria-label="功能入口">
+        <div class="panel-title">
+          <h2>功能入口</h2>
+          <span>每项功能都在独立页面中，点击即可进入</span>
+        </div>
+        <div class="feature-launcher-grid">
+          <a href="/charts"><b>图表分析</b><span>多图表、多维度、一键对比</span></a>
+          <a href="/diagnostics"><b>班级与科目</b><span>智能洞察、班级排名、科目短板</span></a>
+          <a href="/students"><b>学生与预警</b><span>个人画像、风险筛选、分层任务</span></a>
+          <a href="/history"><b>历史对比</b><span>保存快照并比较多次考试</span></a>
+          <a href="/documents"><b>文档问答</b><span>上传、切分、问答和引用来源</span></a>
+          <a href="/reports"><b>报告中心</b><span>预览、复制、打印和隐私导出</span></a>
+          <a href="/settings"><b>设置与帮助</b><span>课程、权重、规则和界面设置</span></a>
+          <a href="/about"><b>项目说明</b><span>架构、课程要求和答辩素材</span></a>
+        </div>
+      </section>
+
+      <section class="panel data-check-panel" id="data-check-center" data-ui-section="data-check" data-pages="overview settings">
+        <div class="panel-title">
+          <h2>数据检查结果</h2>
+          <span>上传或切换数据后，先确认识别结果和潜在异常</span>
+        </div>
+        <div class="data-check-grid" id="dataCheckGrid"></div>
+      </section>
+
+      <section class="panel history-panel" id="history-center" data-ui-section="history" data-pages="history">
+        <div class="panel-title">
+          <h2>历史记录中心</h2>
+          <span>保存多次分析结果，加载历史快照，并进行前后对比</span>
+        </div>
+        <div class="history-toolbar">
+          <input id="historyName" type="text" placeholder="记录名称，例如 第一次月考 / 期中考试">
+          <button type="button" id="saveHistory">保存当前分析</button>
+          <button type="button" id="clearHistory">清空历史</button>
+        </div>
+        <div class="history-grid">
+          <section>
+            <h3>历史列表</h3>
+            <div class="history-list" id="historyList"></div>
+          </section>
+          <section>
+            <h3>对比分析</h3>
+            <div class="compare-controls">
+              <label>基准记录 <select id="compareBase"></select></label>
+              <label>对比记录 <select id="compareTarget"></select></label>
+            </div>
+            <div class="history-compare" id="historyCompare"></div>
+            <div class="history-trend" id="historyTrend"></div>
+            <button type="button" id="exportHistoryReport">导出历史对比报告</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel help-panel" id="help-center" data-ui-section="help" data-pages="settings">
+        <div class="panel-title">
+          <h2>新手引导</h2>
+          <span>完全没用过也可以按这四步操作</span>
+        </div>
+        <div class="help-grid">
+          <section><b>1. 先选数据</b><p>可以点演示场景，也可以上传 CSV；不会准备文件时，直接用下方“自定义生成”。</p></section>
+          <section><b>2. 再选科目</b><p>在配置中心勾选要看的科目，图表、画像、排行榜和导出表格会同步变化。</p></section>
+          <section><b>3. 切换对比</b><p>图表中心可以选择均分、及格率、优秀率、最高分、最低分、班级人数等维度。</p></section>
+          <section><b>4. 最后导出</b><p>选择 Markdown、CSV 或 JSON，并勾选要导出的内容，点击“导出报告”。</p></section>
+        </div>
+      </section>
+
+      <section class="panel bonus-panel" id="bonus-center" data-pages="about">
+        <div class="panel-title">
+          <h2>路演加分展示</h2>
+          <span>围绕课程评分里的“实用性或创新性、现场表现”准备</span>
+        </div>
+        <div class="bonus-grid">
+          <article>
+            <b>实用性</b>
+            <strong>从成绩表到教学报告</strong>
+            <p>支持真实 CSV 上传、错误校验、多班级多课程分析、学生画像、预警名单和 Markdown 报告导出。</p>
+          </article>
+          <article>
+            <b>创新性</b>
+            <strong>智能洞察实验室</strong>
+            <p>生成数据健康度、AI 风格简报、异常洞察和提分目标模拟，结论来自可解释规则，不依赖外部接口。</p>
+          </article>
+          <article>
+            <b>现场表现</b>
+            <strong>一键演示路线</strong>
+            <p>内置演示样例、1000/10000 人压力数据、演示模式和测试样例，现场可以快速切换并验证不是静态页面。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel config-panel" id="config-center" data-ui-section="config" data-pages="settings">
+        <div class="panel-title">
+          <h2>配置中心</h2>
+          <span>用户自己决定人数、班级、科目、对比维度和导出内容</span>
+        </div>
+        <div class="config-grid">
+          <section>
+            <h3>自定义生成数据</h3>
+            <div class="form-grid">
+              <label>人数 <input id="customSize" type="number" min="1" max="20000" value="300"></label>
+              <label>班级数 <input id="customClasses" type="number" min="1" max="200" value="6"></label>
+              <label>数据类型
+                <select id="customProfile">
+                  <option value="balanced">均衡</option>
+                  <option value="risk">风险较多</option>
+                  <option value="excellent">整体优秀</option>
+                  <option value="gap">班级差距</option>
+                  <option value="partial">单科薄弱</option>
+                  <option value="polarized">两极分化</option>
+                  <option value="university">大学课程型</option>
+                </select>
+              </label>
+            </div>
+            <label class="wide-field">生成成绩模式
+              <select id="customComponentMode">
+                <option value="final">只生成课程总评</option>
+                <option value="component">生成分项成绩并按占比合成</option>
+              </select>
+            </label>
+            <label class="wide-field">科目名称，用逗号分隔
+              <textarea id="customSubjects" rows="3">语文,数学,英语,物理,化学,生物,历史,地理,政治</textarea>
+            </label>
+            <div class="preset-row">
+              <button type="button" data-subject-preset="语文,数学,英语,物理,化学,生物,历史,地理,政治">高中九科</button>
+              <button type="button" data-subject-preset="高等数学,线性代数,概率论与数理统计,大学英语,程序设计基础,数据结构,离散数学,操作系统">大学计算机</button>
+              <button type="button" data-subject-preset="微积分,大学物理,工程制图,C语言程序设计,电路基础,线性代数">工科基础</button>
+            </div>
+            <button type="button" id="customGenerate">生成并分析</button>
+            <button type="button" id="downloadGeneratedCsv">下载当前生成CSV</button>
+          </section>
+          <section>
+            <h3>记分项目与占比</h3>
+            <div class="component-editor" id="componentEditor"></div>
+            <div class="preset-row">
+              <button type="button" id="addComponent">新增项目</button>
+              <button type="button" data-component-preset="平时分:20,作业分:20,期中考:20,期末考:40">常规考试</button>
+              <button type="button" data-component-preset="平时分:15,实验分:25,小测:20,期末考:40">实验课程</button>
+            </div>
+            <p class="hint" id="componentTotalHint">占比合计应为 100%。上传分项 CSV 时列名写成“课程-项目”。</p>
+          </section>
+          <section>
+            <h3>选择展示科目</h3>
+            <div class="check-grid" id="subjectPicker"></div>
+          </section>
+          <section>
+            <h3>选择导出内容</h3>
+            <label>导出格式
+              <select id="exportFormat">
+                <option value="markdown">Markdown 报告</option>
+                <option value="csv">CSV 学生成绩表</option>
+                <option value="json">JSON 数据包</option>
+              </select>
+            </label>
+            <div class="check-grid export-checks" id="exportOptions"></div>
+            <label class="privacy-export-option">
+              <input id="privacyExport" type="checkbox">
+              隐私保护导出（姓名、学号自动脱敏）
+            </label>
+          </section>
+          <section>
+            <h3>分析规则</h3>
+            <div class="form-grid">
+              <label>及格线 <input id="rulePassLine" type="number" min="0" max="100" value="60"></label>
+              <label>关注线 <input id="ruleWatchLine" type="number" min="0" max="100" value="75"></label>
+              <label>优秀线 <input id="ruleExcellentLine" type="number" min="0" max="100" value="85"></label>
+              <label>高风险均分 <input id="ruleHighRiskAverage" type="number" min="0" max="100" value="65"></label>
+              <label>偏科阈值 <input id="ruleImbalanceLine" type="number" min="0" max="100" value="25"></label>
+            </div>
+            <div class="preset-row">
+              <button type="button" data-rule-preset="default">默认规则</button>
+              <button type="button" data-rule-preset="strict">严格规则</button>
+              <button type="button" data-rule-preset="lenient">宽松规则</button>
+              <button type="button" id="reanalyzeCurrent">按规则重算</button>
+            </div>
+            <p class="hint">改变规则后点击“按规则重算”，风险人数、薄弱科目、优秀率和报告都会重新生成。</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel ui-panel" id="ui-center" data-pages="settings">
+        <div class="panel-title">
+          <h2>界面设置</h2>
+          <span>页面宽度、布局密度、颜色、圆角、图表高度和模块显示都可调整</span>
+        </div>
+        <div class="ui-settings">
+          <section>
+            <h3>主题颜色</h3>
+            <div class="color-grid">
+              <label>顶部主色 <input id="uiHeaderColor" type="color" value="#1f4f5f"></label>
+              <label>按钮蓝色 <input id="uiBlueColor" type="color" value="#3467d6"></label>
+              <label>强调绿色 <input id="uiGreenColor" type="color" value="#21806a"></label>
+              <label>页面背景 <input id="uiBgColor" type="color" value="#f4f7f8"></label>
+            </div>
+          </section>
+          <section>
+            <h3>布局外观</h3>
+            <div class="form-grid">
+              <label>界面语言
+                <select id="uiLanguage">
+                  <option value="zh-CN" selected>简体中文</option>
+                  <option value="en">English</option>
+                  <option value="zh-TW">繁體中文</option>
+                </select>
+              </label>
+              <label>页面宽度
+                <select id="uiWidth">
+                  <option value="1180px">窄版</option>
+                  <option value="1320px" selected>标准</option>
+                  <option value="1500px">宽版</option>
+                  <option value="96vw">铺满</option>
+                </select>
+              </label>
+              <label>布局密度
+                <select id="uiDensity">
+                  <option value="normal" selected>标准</option>
+                  <option value="compact">紧凑</option>
+                  <option value="comfortable">舒适</option>
+                </select>
+              </label>
+              <label>卡片圆角 <input id="uiRadius" type="range" min="0" max="18" value="8"></label>
+              <label>图表高度 <input id="uiChartHeight" type="range" min="260" max="520" value="360"></label>
+            </div>
+          </section>
+          <section>
+            <h3>显示模块</h3>
+            <div class="check-grid" id="uiModuleToggles"></div>
+          </section>
+          <section class="ui-actions">
+            <button type="button" id="saveUiSettings">保存界面</button>
+            <button type="button" id="resetUiSettings">恢复默认</button>
+            <p class="hint">设置会保存在当前浏览器，刷新页面后仍然生效。</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel" data-pages="overview settings">
+        <div class="panel-title">
+          <h2>演示场景</h2>
+          <span>点一下即可切换数据，不用手动找文件</span>
+        </div>
+        <div class="scenario-bar">
+          <button data-example="balanced">均衡样例</button>
+          <button data-example="risk">风险较多</button>
+          <button data-example="class_gap">班级差距</button>
+          <button data-example="excellent">整体优秀</button>
+          <button data-example="edge">边界分数</button>
+          <button data-example="partial">单科薄弱</button>
+          <button data-example="polarized">两极分化</button>
+          <button data-example="single_class">单班测试</button>
+          <button data-example="many_classes">多班测试</button>
+          <button data-example="low_pass">低及格率</button>
+          <button data-example="university">大学课程</button>
+          <button data-example="university_components">过程性成绩</button>
+          <button data-generate="1000">生成1000人</button>
+          <button data-generate="10000">生成10000人</button>
+        </div>
+      </section>
+
+      <section class="metrics" id="metrics" data-pages="overview"></section>
+
+      <section class="insight-strip" id="insightStrip" data-pages="overview diagnostics"></section>
+
+      <section class="panel innovation-panel showcase-step" id="innovation-center" data-ui-section="innovation" data-pages="diagnostics">
+        <div class="panel-title">
+          <h2>智能洞察实验室</h2>
+          <span>用可解释规则生成“AI 风格简报”、数据健康度、异常洞察和提分目标模拟</span>
+        </div>
+        <div class="innovation-hero">
+          <div class="health-dial">
+            <span>数据健康度</span>
+            <strong id="healthScore">--</strong>
+            <em id="healthLevel">待分析</em>
+          </div>
+          <div class="briefing-card">
+            <h3>一分钟智能简报</h3>
+            <div id="smartBriefing"></div>
+          </div>
+        </div>
+        <div class="innovation-grid" id="innovationCards"></div>
+        <div class="innovation-grid two">
+          <section>
+            <h3>提分目标模拟器</h3>
+            <div id="targetSimulation"></div>
+          </section>
+          <section>
+            <h3>异常洞察</h3>
+            <div id="anomalyInsights"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel tier-panel showcase-step" id="tier-center" data-ui-section="tiers" data-pages="students">
+        <div class="panel-title">
+          <h2>分层教学与 7 天干预中心</h2>
+          <span>根据学生表现自动分组，生成差异化作业、教师动作和一周复盘路线</span>
+        </div>
+        <div class="tier-grid" id="learningTiers"></div>
+        <div class="weekly-plan">
+          <h3>7 天教学干预时间线</h3>
+          <div class="weekly-timeline" id="weeklyIntervention"></div>
+        </div>
+      </section>
+
+      <section class="scale-note" id="scaleNote" data-pages="overview charts diagnostics students settings"></section>
+      <section class="component-note" id="componentNote" data-pages="overview charts diagnostics students settings"></section>
+
+      <section class="panel showcase-step" id="chart-center" data-ui-section="charts" data-pages="charts">
+        <div class="panel-title">
+          <h2>图表中心</h2>
+          <span>一键生成多种图表和对比分析</span>
+        </div>
+        <div class="chart-toolbar">
+          <div>
+            <span>图表类型</span>
+            <button data-chart-type="column">柱状图</button>
+            <button data-chart-type="bar">条形图</button>
+            <button data-chart-type="line">折线图</button>
+            <button data-chart-type="area">面积图</button>
+            <button data-chart-type="pie">饼图</button>
+            <button data-chart-type="donut">环形图</button>
+            <button data-chart-type="radar">雷达图</button>
+            <button data-chart-type="grouped">分组柱状</button>
+            <button data-chart-type="stacked">堆叠柱状</button>
+            <button data-chart-type="heatmap">热力图</button>
+            <button data-chart-type="scatter">散点图</button>
+            <button data-chart-type="bubble">气泡图</button>
+            <button data-chart-type="gauge">仪表盘</button>
+            <button data-chart-type="box">箱线图</button>
+            <button data-chart-type="waterfall">瀑布图</button>
+            <button data-chart-type="lollipop">棒棒糖图</button>
+            <button type="button" id="recommendChart">推荐图表</button>
+            <button type="button" id="downloadChartPng">导出图片</button>
+          </div>
+          <div>
+            <span>分析维度</span>
+            <div class="inline-button-group" id="chartViewPicker"></div>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="mainChart" height="360"></canvas>
+          <aside id="chartSummary"></aside>
+        </div>
+        <div class="chart-explain" id="chartExplain"></div>
+      </section>
+
+      <section class="grid two showcase-step" data-ui-section="charts-extra" data-pages="charts">
+        <article class="panel">
+          <div class="panel-title">
+            <h2>各科平均分</h2>
+            <span>快速识别薄弱科目</span>
+          </div>
+          <canvas id="subjectChart" height="260"></canvas>
+        </article>
+        <article class="panel">
+          <div class="panel-title">
+            <h2>班级对比</h2>
+            <span>均分与全科及格率</span>
+          </div>
+          <canvas id="classChart" height="260"></canvas>
+        </article>
+      </section>
+
+      <section class="grid two" data-ui-section="actions" data-pages="charts">
+        <article class="panel">
+          <div class="panel-title">
+            <h2>分数分布</h2>
+            <span>按总分区间统计</span>
+          </div>
+          <canvas id="distributionChart" height="240"></canvas>
+        </article>
+        <article class="panel">
+          <div class="panel-title">
+            <h2>教师行动建议</h2>
+            <span>从数据到教学动作</span>
+          </div>
+          <div class="action-list" id="teacherActions"></div>
+        </article>
+      </section>
+
+      <section class="panel showcase-step" id="class-center" data-ui-section="classes" data-pages="diagnostics">
+        <div class="panel-title">
+          <h2>班级诊断中心</h2>
+          <span>综合排名、短板科目、风险人数和管理建议</span>
+        </div>
+        <div class="diagnostic-grid" id="classDiagnostics"></div>
+      </section>
+
+      <section class="panel showcase-step" id="subject-center" data-ui-section="subjects" data-pages="diagnostics">
+        <div class="panel-title">
+          <h2>科目诊断中心</h2>
+          <span>薄弱学生名单、优秀样本和教学建议</span>
+        </div>
+        <div class="subject-diagnostics" id="subjectDiagnostics"></div>
+      </section>
+
+      <section class="grid two" data-ui-section="honor" data-pages="students">
+        <article class="panel">
+          <div class="panel-title">
+            <h2>优秀学生榜</h2>
+            <span>展示优势样本</span>
+          </div>
+          <div class="compact-list" id="honorRoll"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-title">
+            <h2>帮扶优先级</h2>
+            <span>下一次辅导重点</span>
+          </div>
+          <div class="compact-list" id="improvementTargets"></div>
+        </article>
+      </section>
+
+      <section class="panel profile-panel showcase-step" id="profile-center" data-ui-section="profiles" data-pages="students">
+        <div class="panel-title">
+          <h2>学生个人报告</h2>
+          <span>个人表现、能力条、双视角建议</span>
+        </div>
+        <div class="profile-toolbar">
+          <label for="studentSelect">选择学生</label>
+          <select id="studentSelect"></select>
+          <label for="studentCompareSelect">对比学生</label>
+          <select id="studentCompareSelect"></select>
+        </div>
+        <div class="profile" id="studentProfile"></div>
+        <div class="student-compare" id="studentCompare"></div>
+      </section>
+
+      <section class="panel showcase-step" id="risk-center" data-ui-section="risks" data-pages="students">
+        <div class="panel-title">
+          <h2>预警中心</h2>
+          <span>按风险等级和班级筛选重点学生</span>
+        </div>
+        <div class="filter-bar">
+          <label>风险等级 <select id="riskFilter"></select></label>
+          <label>班级 <select id="classFilter"></select></label>
+        </div>
+        <div class="risk-list risk-board" id="riskList"></div>
+      </section>
+
+      <section class="grid two" data-ui-section="table" data-pages="students">
+        <article class="panel">
+          <div class="panel-title">
+            <h2>成绩排行榜</h2>
+            <span>按姓名、学号或班级搜索</span>
+          </div>
+          <div class="table-tools">
+            <input id="studentSearch" type="search" placeholder="搜索姓名、学号或班级">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="studentHeaderRow"></tr>
+              </thead>
+              <tbody id="studentRows"></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-title">
+            <h2>演示样例说明</h2>
+            <span>文件位于 data/examples/</span>
+          </div>
+          <div class="sample-list">
+            <p><strong>balanced_demo.csv</strong>：普通均衡数据。</p>
+            <p><strong>risk_heavy.csv</strong>：风险学生较多，适合展示预警。</p>
+            <p><strong>class_gap.csv</strong>：班级差距明显，适合展示班级对比。</p>
+            <p><strong>excellent_demo.csv</strong>：整体优秀，适合展示优秀榜。</p>
+            <p><strong>partial_subject_weak.csv</strong>：单科薄弱，适合展示科目诊断。</p>
+            <p><strong>polarized_scores.csv</strong>：两极分化，适合展示分布差异。</p>
+            <p><strong>single_class.csv / many_classes.csv</strong>：测试单班和多班场景。</p>
+            <p><strong>university_courses.csv</strong>：高等数学、线性代数、概率论与数理统计等大学课程总评。</p>
+            <p><strong>university_components.csv</strong>：大学课程的平时分、作业分、期中考、期末考分项成绩。</p>
+            <p><strong>invalid_*.csv</strong>：错误数据，用于展示校验提示。</p>
+            <p><strong>生成1000人/10000人</strong>：用于展示系统可处理大规模数据。</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel qa-panel" id="qa-center" data-ui-section="qa" data-pages="documents">
+        <div class="panel-title">
+          <h2>文档问答中心</h2>
+          <span>演示文档上传、文本切分、问答接口、引用来源、历史记录和多文件管理</span>
+        </div>
+        <div class="qa-grid">
+          <section>
+            <h3>文档上传</h3>
+            <input id="docUpload" type="file" multiple accept=".txt,.md,.csv">
+            <textarea id="docPaste" rows="6" placeholder="也可以直接粘贴课程要求、项目说明或任意文本"></textarea>
+            <div class="preset-row">
+              <button type="button" id="addPastedDoc">加入文档库</button>
+              <button type="button" id="addProjectDocs">载入项目说明样例</button>
+              <button type="button" id="clearDocs">清空文档</button>
+            </div>
+            <p class="hint">本模块为本地演示版，文件内容保存在浏览器内，不上传云端。</p>
+          </section>
+          <section>
+            <h3>文本切分与多文件管理</h3>
+            <div class="doc-list" id="docList"></div>
+            <div class="chunk-list" id="chunkList"></div>
+          </section>
+          <section>
+            <h3>问答接口</h3>
+            <input id="qaQuestion" type="text" placeholder="例如：这个项目有哪些功能？如何测试？课程要求是什么？">
+            <div class="preset-row">
+              <button type="button" id="askDocQuestion">提问</button>
+              <button type="button" data-qa-preset="这个项目有哪些核心功能？">问功能</button>
+              <button type="button" data-qa-preset="如何测试这个项目是否有 bug？">问测试</button>
+              <button type="button" data-qa-preset="课程要求是什么？">问课程要求</button>
+            </div>
+            <div class="qa-answer" id="qaAnswer"></div>
+          </section>
+          <section>
+            <h3>问答历史与引用来源</h3>
+            <div class="qa-history" id="qaHistory"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel showcase-step" id="report-center" data-ui-section="report" data-pages="reports">
+        <div class="panel-title">
+          <h2>报告中心</h2>
+          <span>页面预览与导出的 Markdown 内容一致</span>
+        </div>
+        <div class="report-toolbar">
+          <label>报告模板
+            <select id="reportTemplate">
+              <option value="teacher">教师版</option>
+              <option value="brief">简洁版</option>
+              <option value="defense">答辩版</option>
+              <option value="parent">家长版</option>
+            </select>
+          </label>
+        </div>
+        <pre class="report-preview" id="reportPreview"></pre>
+      </section>
+
+      <section class="panel" id="project-center" data-ui-section="project" data-pages="about">
+        <div class="panel-title">
+          <h2>项目说明 / 答辩素材</h2>
+          <span>路演时可以按这些内容展开</span>
+        </div>
+        <div class="briefing-grid">
+          <section><span>Why</span><h3>为什么做</h3><p>教师拿到成绩表后，需要快速判断薄弱科目、重点学生和下一步教学动作。</p></section>
+          <section><span>How</span><h3>怎么实现</h3><p>Python 标准库负责 CSV 校验和统计计算，前端用原生 JS 与 Canvas 完成展示。</p></section>
+          <section><span>Rule</span><h3>核心规则</h3><p>60 及格线、75 关注线、85 优秀线、25 分偏科阈值，保证结果可解释。</p></section>
+          <section><span>Next</span><h3>扩展方向</h3><p>历史趋势、PDF 报告、更多科目配置、分层作业推荐和长期跟踪。</p></section>
+        </div>
+        <div class="briefing-grid emergency-grid">
+          <section><span>1 min</span><h3>一分钟短讲稿</h3><p>本项目把 CSV 成绩表转化为学情诊断工作台，覆盖总览、图表、班级、科目、学生画像、预警和报告导出，零第三方依赖，现场可运行。</p></section>
+          <section><span>Q</span><h3>追问应急回答</h3><p>不用 Flask 是为了降低现场依赖风险；不用机器学习是为了保证规则可解释；大数据采用全量统计和关键记录展示。</p></section>
+          <section><span>Login</span><h3>登录与权限设计</h3><p>演示版为本地单机；正式版可加入教师、班主任、管理员三类角色，分别控制查看、导出和系统配置权限。</p></section>
+          <section><span>Cloud</span><h3>云部署方案</h3><p>可部署到云服务器，使用 Nginx 反向代理、SQLite/MySQL 保存用户和历史记录，HTTPS 保护访问安全。</p></section>
+        </div>
+      </section>
+    </main>
+
+    <template id="metricTemplate">
+      <article class="metric">
+        <span></span>
+        <strong></strong>
+      </article>
+    </template>
+
+    <script>
+      window.initialAnalysis = typeof __ANALYSIS_JSON__ === "undefined" ? null : __ANALYSIS_JSON__;
+      window.subjects = typeof __SUBJECTS_JSON__ === "undefined" ? [] : __SUBJECTS_JSON__;
+    </script>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="../static/app.js?v=20260718-multipage"></script>
+  </body>
+</html>
