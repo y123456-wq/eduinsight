@@ -170,3 +170,16 @@ python -m unittest discover -s tests
 - 质量保障：内置 15 组样例/边界数据集与 11 个单元测试
 - 实用性：面向教师或班主任的成绩分析场景
 - 可解释性：把成绩表转化为可视化诊断、个性化建议和可导出的报告
+
+## 开源与验证
+
+### 本地复现
+
+- `pip install -r requirements.txt`
+- `python -m unittest discover -s tests -v`
+
+持续集成配置见本仓库 Actions 页。
+
+### 适用边界
+
+从成绩 CSV 生成可解释风险诊断报告的原型，规则透明可核验，非完整教学评估系统。
